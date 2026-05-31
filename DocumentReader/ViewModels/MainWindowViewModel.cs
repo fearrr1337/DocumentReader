@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.Input;
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
@@ -8,8 +9,8 @@ namespace DocumentReader.ViewModels
     public partial class MainWindowViewModel : ViewModelBase
     {
         private readonly IFileDialogService _fileDialogService;
-
         private string? _selectedFilePath;
+        private object? _currentContent;
 
         public string? SelectedFilePath
         {
@@ -18,6 +19,16 @@ namespace DocumentReader.ViewModels
             {
                 _selectedFilePath = value;
                 OnPropertyChanged(nameof(SelectedFilePath));
+            }
+        }
+
+        public object? CurrentContent
+        {
+            get => _currentContent;
+            set
+            {
+                _currentContent = value;
+                OnPropertyChanged(nameof(CurrentContent));
             }
         }
 
@@ -43,6 +54,28 @@ namespace DocumentReader.ViewModels
             if (result != null)
             {
                 SelectedFilePath = result;
+            }
+
+            try
+            {
+                string extension = Path.GetExtension(result).ToLower();
+
+                if (extension == ".txt" || extension == ".log" || extension == ".json")
+                {
+                    CurrentContent = await File.ReadAllTextAsync(result);
+                }
+                else if (extension == ".pdf")
+                {
+                    CurrentContent = "Здесь будет отображаться PDF-документ";
+                }
+                else
+                {
+                    CurrentContent = "Неподдерживаемый формат файла.";
+                }
+            }
+            catch (Exception ex)
+            {
+                CurrentContent = $"Ошибка при чтении файла: {ex.Message}";
             }
         }
     }

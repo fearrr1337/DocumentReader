@@ -3,6 +3,7 @@
         xmlns:vm="using:DocumentReader.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="DocumentReader.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -10,13 +11,25 @@
         Title="DocumentReader">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
-    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
-        <Button Content="Open File" Command="{Binding OpenFileCommand}"/>
-        <TextBlock Text="{Binding SelectedFilePath}"/>
-    </StackPanel>
+    <Grid RowDefinitions="Auto, *" Margin="20" ShowGridLines="True">
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="15" Margin="0,0,0,15">
+            <Button Content="Open File" Command="{Binding OpenFileCommand}" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding SelectedFilePath}" VerticalAlignment="Center" Foreground="Gray"/>
+        </StackPanel>
+
+        <ContentControl Grid.Row="1" Content="{Binding CurrentContent}">
+            <ContentControl.ContentTemplate>
+                <DataTemplate DataType="sys:String">
+                    <TextBox Text="{Binding}"
+                             IsReadOnly="True"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             Watermark="Текст документа появится здесь..."/>
+                </DataTemplate>
+            </ContentControl.ContentTemplate>
+        </ContentControl>
+    </Grid>
 </Window>
